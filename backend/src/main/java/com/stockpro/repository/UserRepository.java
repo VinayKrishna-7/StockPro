@@ -1,0 +1,15 @@
+package com.stockpro.repository;
+
+import com.stockpro.entity.User;
+import com.stockpro.entity.enums.RoleName;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByUsername(String username);
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
+    List<User> findByRole_Name(RoleName roleName);
+}
