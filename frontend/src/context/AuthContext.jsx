@@ -9,8 +9,7 @@ export function AuthProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const login = async (username, password) => {
-    const { data } = await api.post('/auth/login', { username, password });
+  const persistSession = (data) => {
     localStorage.setItem('stockpro_token', data.token);
     const profile = {
       userId: data.userId,
@@ -24,6 +23,16 @@ export function AuthProvider({ children }) {
     return profile;
   };
 
+  const login = async (username, password) => {
+    const { data } = await api.post('/auth/login', { username, password });
+    return persistSession(data);
+  };
+
+  const signup = async (payload) => {
+    const { data } = await api.post('/auth/signup', payload);
+    return persistSession(data);
+  };
+
   const logout = () => {
     localStorage.removeItem('stockpro_token');
     localStorage.removeItem('stockpro_user');
@@ -33,7 +42,7 @@ export function AuthProvider({ children }) {
   const hasRole = (...roles) => user && roles.includes(user.role);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasRole, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, login, signup, logout, hasRole, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

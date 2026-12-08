@@ -42,7 +42,6 @@ public class AuthDtos {
         @NotBlank
         private String fullName;
 
-        @NotNull
         private RoleName role;
     }
 

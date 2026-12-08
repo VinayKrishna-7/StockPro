@@ -27,6 +27,12 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/auth/signup")
+    @Operation(summary = "Create a new user account and return JWT bearer token")
+    public ResponseEntity<AuthResponse> signup(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.signup(request));
+    }
+
     @PostMapping("/auth/register")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Register a new user with a specific role (Admin only)")

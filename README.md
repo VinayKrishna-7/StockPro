@@ -32,11 +32,6 @@ npm install
 npm run dev
 ```
 
-## Demo Accounts
+## Authentication
 
-Default password for all seeded roles: `Password@123`
-
-- `admin` (Administrator)
-- `manager` (Warehouse Manager)
-- `staff` (Inventory Staff)
-- `buyer` (Purchase Manager)
+Open the application and create your first user account via **Create one** on the sign-in page (the first registered user is automatically assigned the `ADMIN` role), then sign in with your credentials.

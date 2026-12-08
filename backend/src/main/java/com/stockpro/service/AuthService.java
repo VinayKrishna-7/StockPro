@@ -3,6 +3,7 @@ package com.stockpro.service;
 import com.stockpro.dto.AuthDtos.*;
 import com.stockpro.entity.Role;
 import com.stockpro.entity.User;
+import com.stockpro.entity.enums.RoleName;
 import com.stockpro.exception.BusinessValidationException;
 import com.stockpro.exception.ResourceNotFoundException;
 import com.stockpro.repository.RoleRepository;
@@ -59,6 +60,22 @@ public class AuthService {
     }
 
     @Transactional
+    public AuthResponse signup(RegisterRequest request) {
+        RoleName assignedRole = userRepository.count() == 0
+                ? RoleName.ADMIN
+                : (request.getRole() != null ? request.getRole() : RoleName.INVENTORY_STAFF);
+        RegisterRequest normalized = RegisterRequest.builder()
+                .username(request.getUsername().trim())
+                .email(request.getEmail().trim())
+                .password(request.getPassword())
+                .fullName(request.getFullName().trim())
+                .role(assignedRole)
+                .build();
+        register(normalized);
+        return login(new LoginRequest(normalized.getUsername(), normalized.getPassword()));
+    }
+
+    @Transactional
     public UserSummaryDto register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new BusinessValidationException("Username already exists: " + request.getUsername());
@@ -67,8 +84,9 @@ public class AuthService {
             throw new BusinessValidationException("Email already exists: " + request.getEmail());
         }
 
-        Role role = roleRepository.findByName(request.getRole())
-                .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + request.getRole()));
+        RoleName targetRole = request.getRole() != null ? request.getRole() : RoleName.INVENTORY_STAFF;
+        Role role = roleRepository.findByName(targetRole)
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + targetRole));
 
         User user = User.builder()
                 .username(request.getUsername())
